@@ -162,6 +162,13 @@ const SB_KEY = "sb_publishable_TvyZpxSH4zXdH25DmUosVA_lgbgjDvR"; // public key, 
 const db = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, storageKey: "zayra-web" } });
 
 const $ = (id) => document.getElementById(id);
+// The user's language from the browser (Turkey -> tr, Tajikistan -> tg, Italy -> it ...), for speech in and out.
+const LANG = (() => {
+  const l = (navigator.languages?.[0] || navigator.language || "uz").toLowerCase();
+  if (l.startsWith("zh")) return "zh_Hans";
+  const c = l.split("-")[0];
+  return /^[a-z]{2}$/.test(c) ? c : "uz";
+})();
 const log = $("log"), statusEl = $("status");
 let voiceOut = true, running = false, busy = false, stream = null, ctx = null;
 const player = new Audio(); player.playsInline = true;
@@ -187,7 +194,7 @@ async function ensureAuth() {
   const { error } = await db.auth.signInAnonymously();
   if (error) { add("sys", "Ulanishda xato. Internetni tekshirib, sahifani yangilang."); return false; }
   const uid = (await db.auth.getUser()).data.user?.id;
-  if (uid) await db.from("profiles").upsert({ id: uid, lang: "uz", updated_at: new Date().toISOString() });
+  if (uid) await db.from("profiles").upsert({ id: uid, lang: LANG, updated_at: new Date().toISOString() });
   return true;
 }
 
@@ -230,7 +237,7 @@ async function reply(text) {
   add("z", text);
   if (voiceOut) {
     setState("speaking", "Gapiryapman… (to'xtatish uchun sharni bosing)");
-    const t = await call("mia-tts", { text, lang: "uz", rate: 1.0 });
+    const t = await call("mia-tts", { text, lang: LANG, rate: 1.0 });
     if (t.audio) await play(t.audio, t.format === "wav" ? "audio/wav" : "audio/mpeg");
   }
   setState(running ? "listening" : "", running ? "Tinglayapman… gapiravering" : "Savolingizni yozing yoki 🎙 bosing");
@@ -297,7 +304,7 @@ function finish(keep) {
     closeMic(); // iPhone plays audio quietly while the microphone is open
     setState("thinking", "Tushunyapman…");
     const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
-    const t = await call("mia-stt", { audio: b64, mime: blob.type, lang: "uz" });
+    const t = await call("mia-stt", { audio: b64, mime: blob.type, lang: LANG });
     if (t.text) await ask(t.text);
     else setState("listening", t.error ? "Eshitolmadim, yana ayting" : "Tinglayapman…");
     busy = false;
