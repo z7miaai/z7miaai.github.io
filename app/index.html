@@ -24,10 +24,13 @@ header .sp{flex:1}
 .ib{background:none;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:6px 10px;font-size:15px}
 #stage{display:flex;flex-direction:row-reverse;align-items:center;gap:14px;padding:12px 16px 6px}
 #stage .side{flex:1;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(/app/media/zayra.jpg) center top/cover no-repeat;opacity:.16}
-#orb{flex:none;width:clamp(104px,26vw,190px);aspect-ratio:3/4;height:auto;border-radius:18px;border:0;padding:0;cursor:pointer;position:relative;overflow:visible;background:#140f20;
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(/app/media/zayra-chair.jpg) center top/cover no-repeat;opacity:.12}
+#orb{flex:none;width:clamp(96px,24vw,170px);aspect-ratio:9/16;height:auto;border-radius:18px;border:0;padding:0;cursor:pointer;position:relative;overflow:visible;background:#140f20;
   box-shadow:0 0 0 3px #8b5cf6aa,0 0 50px #8b5cf655;transition:transform .25s,box-shadow .25s}
-#orb video,#orb img{width:100%;height:100%;object-fit:cover;object-position:center 12%;border-radius:18px;display:block}
+#orb video,#orb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:18px;display:block;transition:opacity .35s}
+#orb #vTalk{opacity:0}
+body.speaking #orb #vTalk{opacity:1}
+body.speaking #orb #vid{opacity:0}
 #orb::after{content:"";position:absolute;inset:-8px;border-radius:24px;border:2px solid #8b5cf666;opacity:0}
 body.listening #orb{animation:breathe 1.6s ease-in-out infinite}
 body.listening #orb::after{animation:ring 1.6s ease-out infinite}
@@ -96,7 +99,7 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
   <button id="burger" aria-label="Menyu">☰</button>
 </header>
 <div id="stage">
-  <button id="orb" aria-label="Zayra"><video id="vid" src="/app/media/zayra-loop.mp4" poster="/app/media/zayra-face.jpg" autoplay muted loop playsinline preload="auto"></video></button>
+  <button id="orb" aria-label="Zayra"><video id="vid" src="/app/media/zayra-idle.mp4" poster="/app/media/zayra-chair.jpg" autoplay muted loop playsinline preload="auto"></video><video id="vTalk" src="/app/media/zayra-talk.mp4" muted loop playsinline preload="auto"></video></button>
   <div class="side">
     <div id="status">Salom! Men Zayra. Gaplashamizmi?</div>
     <button id="start">🎙 Gaplashishni boshlash</button>
@@ -107,7 +110,7 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 <div id="drawer" aria-hidden="true">
   <div class="bg"></div>
   <nav class="pane">
-    <div class="dh"><img src="/app/media/zayra-face.jpg" alt=""><div><b>Zayra</b><small>● Onlayn · tayyor</small></div></div>
+    <div class="dh"><img src="/app/media/zayra-chair.jpg" alt="" style="object-position:center 8%"><div><b>Zayra</b><small>● Onlayn · tayyor</small></div></div>
     <button class="di" data-mode="chat">💬 Yangi suhbat</button>
     <div class="dsec">Rejimlar</div>
     <button class="di" data-mode="stories">🧸 Ertaklar</button>
@@ -497,10 +500,14 @@ $("pSave").onclick = async () => {
 };
 $("swVoice").checked = voiceOut;
 $("swVoice").onchange = () => { if ($("swVoice").checked !== voiceOut) $("mute").click(); };
-// The loop video moves livelier while Zayra speaks.
-const vid = $("vid");
-new MutationObserver(() => { try { vid.playbackRate = document.body.classList.contains("speaking") ? 1.25 : 0.8; vid.play().catch(() => {}); } catch (_) {} })
-  .observe(document.body, { attributes: true, attributeFilter: ["class"] });
+// Zayra sits in her armchair: a calm loop while idle, a talking loop with hand gestures while she speaks.
+const vid = $("vid"), vTalk = $("vTalk");
+new MutationObserver(() => {
+  try {
+    if (document.body.classList.contains("speaking")) { vTalk.play().catch(() => {}); }
+    else { vTalk.pause(); vid.play().catch(() => {}); }
+  } catch (_) {}
+}).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
 // iPhone hint when opened in Safari, not from the home screen.
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
