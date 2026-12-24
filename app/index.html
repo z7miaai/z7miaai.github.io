@@ -156,7 +156,7 @@ async function ask(text, files = []) {
   // Wake word alone: answer at once.
   if (!files.length && /^\s*(zayra|zaira|зайра)[\s.!?,]*$/i.test(text)) return reply("Labbay? Eshitaman 😊");
   setState("thinking", files.length ? "Faylni ko'ryapman…" : "O'ylayapman…");
-  const r = await call("mia-chat", { message: text, mode: "chat", voice: voiceOut, tools: ["web", "weather", "currency", "prayer"],
+  const r = await call("mia-chat", { message: text, mode: "chat", client: "web", voice: voiceOut, tools: ["web", "weather", "currency", "prayer"],
     files: files.map((f) => ({ mime: f.mime, data: f.data, name: f.name })) });
   if (r.reply) return reply(r.reply);
   const msg = ERR[r.error] || "Xatolik yuz berdi. Internetni tekshiring.";
