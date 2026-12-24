@@ -29,4 +29,4 @@ article li{margin:6px 0}
 .note{border-left:3px solid var(--v);background:var(--card);padding:12px 16px;border-radius:8px;color:var(--mut);font-size:15px}
 footer{border-top:1px solid var(--line);margin-top:60px;padding:26px 0;color:var(--mut);font-size:14px}
 footer a{color:var(--mut);margin-right:14px}
-@media(max-width:560px){nav{gap:12px;font-size:14px}.hero{padding:44px 0 28px}}
+@media(max-width:560px){nav{gap:12px;font-size:14px}nav a:nth-child(3){display:none}.hero{padding:44px 0 28px}}
