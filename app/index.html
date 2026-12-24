@@ -87,6 +87,12 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 .sw:checked::after{left:21px}
 .fld{display:block;width:100%;margin:4px 0 10px;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font-size:16px}
 .btn2{border:0;border-radius:12px;padding:11px 16px;font-weight:700;color:#fff;background:linear-gradient(90deg,var(--v),var(--p));width:100%}
+.plan{border:1px solid #8b5cf633;border-radius:14px;padding:10px 12px;margin:8px 10px;background:#140f20}
+.plan.hot{border-color:var(--c)}
+.plan b{font-size:16px}.plan .pr{font-size:22px;font-weight:800}.plan s{color:var(--mut);font-size:14px;margin-right:6px}
+.plan small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.seg{display:flex;gap:6px;margin:6px 10px}.seg button{flex:1;border:1px solid var(--line);background:none;color:var(--txt);border-radius:10px;padding:7px}
+.seg button.on{background:#2d2147;border-color:var(--v)}
 .note{color:var(--mut);font-size:13px;padding:4px 10px 8px;line-height:1.45}
 #ios{display:none;margin:0 12px 8px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--mut);font-size:14px}
 #ios b{color:var(--txt)}
@@ -120,6 +126,8 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
     <button class="di" data-mode="library">📚 Kutubxona</button>
     <button class="di" data-mode="movies">🎬 Kino</button>
     <button class="di" data-mode="travel">🧭 Sayohat gidi</button>
+    <button class="di" data-sub="plans">👑 Tariflar</button>
+    <div class="sub" id="sub-plans"><div class="note">Yuklanmoqda…</div></div>
     <div class="dsec">Sozlash</div>
     <button class="di" data-sub="char">🎭 Xarakter</button>
     <div class="sub" id="sub-char"></div>
@@ -462,6 +470,7 @@ drawer.querySelectorAll("[data-sub]").forEach((b) => b.onclick = () => {
   drawer.querySelectorAll(".sub").forEach((x) => x.classList.remove("open"));
   el.classList.toggle("open", open);
   if (open && b.dataset.sub === "set") loadProfile();
+  if (open && b.dataset.sub === "plans") loadPlans();
 });
 // Connectors: the free built-in ones, switched on/off here.
 $("sub-conn").innerHTML = TOOLS.map(([id, ic, t, d]) =>
@@ -481,6 +490,35 @@ function drawChars() {
   });
 }
 drawChars();
+// Plans: the same prices and limits as the phone app, from the server (mia-account).
+const PLAN_UI = [["start", "Start", "🌱"], ["plus", "Plus", "⭐"], ["pro", "Pro", "🚀"], ["max", "Max", "👑"]];
+let planInfo = null, planStatus = null, period = "month";
+async function loadPlans() {
+  if (!(await ensureAuth())) return;
+  if (!planInfo) {
+    const [p, st] = await Promise.all([call("mia-account", { action: "plans" }), call("mia-account", { action: "status" })]);
+    if (p?.prices) planInfo = p;
+    planStatus = st && !st.error ? st : null;
+  }
+  drawPlans();
+}
+function drawPlans() {
+  const box = $("sub-plans");
+  if (!planInfo) { box.innerHTML = '<div class="note">Tariflarni yuklab bo\'lmadi. Internetni tekshirib, qayta oching.</div>'; return; }
+  const now = Date.now(), st = planStatus || {};
+  let cur = "";
+  if (st.plan && st.plan !== "trial" && st.plan_until && Date.parse(st.plan_until) > now) cur = `Sizning tarifingiz: <b>${st.plan.toUpperCase()}</b>, ${new Date(st.plan_until).toLocaleDateString("uz")} gacha.`;
+  else if (st.trial_until && Date.parse(st.trial_until) > now) { const h = Math.ceil((Date.parse(st.trial_until) - now) / 3600000); cur = `Bepul sinov: yana ${h >= 24 ? Math.ceil(h / 24) + " kun" : h + " soat"}. Kuniga ${planInfo.limits?.trial ?? 40} ta xabar.`; }
+  else if (st.trial_until) cur = "Bepul sinov muddati tugadi. Davom etish uchun tarif tanlang.";
+  const price = (id) => planInfo.prices?.[period]?.[id], reg = (id) => planInfo.regular?.[period]?.[id];
+  box.innerHTML = (cur ? `<div class="note">${cur}</div>` : "") +
+    `<div class="seg"><button data-p="month" class="${period === "month" ? "on" : ""}">Oylik</button><button data-p="year" class="${period === "year" ? "on" : ""}">Yillik</button></div>` +
+    PLAN_UI.map(([id, name, ic]) => `<div class="plan${id === "plus" ? " hot" : ""}"><b>${ic} ${name}</b>${id === "plus" ? ' <small style="display:inline;color:var(--c)">· eng mashhur</small>' : ""}
+      <div>${reg(id) > price(id) ? `<s>$${reg(id)}</s>` : ""}<span class="pr">$${price(id) ?? "—"}</span> <small style="display:inline">/ ${period === "month" ? "oy" : "yil"}</small></div>
+      <small>💬 Kuniga ${planInfo.limits?.[id] ?? "—"} ta xabar${id === "pro" || id === "max" ? " · 🔌 tashqi xizmatlarni ulash" : ""}</small></div>`).join("") +
+    `<div class="note">Barcha tariflarda imkoniyatlar bir xil, farqi kunlik xabarlar sonida. Beta narxlar cheklangan muddatga amal qiladi. Tarifni yoqish telefon ilovasida: Menyu → 👑 Premium. <a href="/yuklab-olish/" style="color:var(--c)">Ilovani yuklab olish</a></div>`;
+  box.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => { period = b.dataset.p; drawPlans(); });
+}
 async function saveProfile(patch) {
   const uid = (await db.auth.getUser()).data.user?.id;
   if (!uid) return false;
