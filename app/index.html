@@ -182,7 +182,16 @@ function setState(s, text) {
 function add(cls, text, html) {
   const d = document.createElement("div");
   d.className = "m " + cls;
-  if (html) d.innerHTML = html; else d.textContent = text;
+  if (html) d.innerHTML = html;
+  else if (cls === "z" && /https?:\/\//.test(text)) {
+    // Links in Zayra's answers open on tap.
+    for (const part of text.split(/(https?:\/\/[^\s)<>"']+)/g)) {
+      if (/^https?:\/\//.test(part)) {
+        const a = document.createElement("a"); a.href = part.replace(/[.,;:!?]+$/, ""); a.textContent = a.href.replace(/^https?:\/\/(www\.)?/, "").slice(0, 48) + (a.href.length > 60 ? "…" : "");
+        a.target = "_blank"; a.rel = "noopener"; a.style.color = "var(--c)"; d.append(a);
+      } else d.append(document.createTextNode(part));
+    }
+  } else d.textContent = text;
   log.appendChild(d);
   log.scrollTop = log.scrollHeight;
   return d;
