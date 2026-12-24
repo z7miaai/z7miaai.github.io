@@ -47,6 +47,19 @@ body.speaking #orb{animation:talk .45s ease-in-out infinite alternate}
 form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 #txt{flex:1;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:22px;padding:10px 16px;font-size:16px;outline:none}
 #send{border:0;border-radius:50%;width:44px;height:44px;font-size:18px;color:#fff;background:linear-gradient(90deg,var(--v),var(--p))}
+#plus{border:1px solid var(--line);border-radius:50%;width:44px;height:44px;font-size:24px;line-height:1;color:var(--txt);background:var(--card);flex:none}
+#menu{display:none;position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 10px 40px #0009;z-index:5}
+#menu.open{display:block}
+#menu button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--txt);font-size:16px;padding:12px 14px;border-radius:10px;text-align:left}
+#menu button:active{background:#2d2147}
+#menu small{display:block;color:var(--mut);font-size:12px}
+#att{display:none;gap:8px;padding:8px 12px 0;overflow-x:auto}
+#att.on{display:flex}
+.chip{position:relative;flex:none;display:flex;align-items:center;gap:6px;max-width:180px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 26px 6px 6px;font-size:13px;color:var(--mut)}
+.chip img{width:44px;height:44px;object-fit:cover;border-radius:8px}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip b{position:absolute;top:2px;right:6px;cursor:pointer;color:var(--txt);font-weight:400}
+.m img.th{display:block;max-width:220px;max-height:220px;border-radius:10px;margin-bottom:6px}
 #ios{display:none;margin:0 12px 8px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--mut);font-size:14px}
 #ios b{color:var(--txt)}
 </style>
@@ -63,7 +76,16 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 </div>
 <div id="ios">iPhone'da ilova kabi ochish uchun: pastdagi <b>Ulashish ⬆️</b> tugmasini bosing → <b>"Uy ekraniga qo'shish"</b>.</div>
 <div id="log" aria-live="polite"></div>
+<div id="menu" role="menu">
+  <button data-k="photo">🖼️ <span>Rasm yoki skrinshot<small>Galereyadan tanlash</small></span></button>
+  <button data-k="camera">📷 <span>Suratga olish<small>Kamerani ochish</small></span></button>
+  <button data-k="video">🎬 <span>Video<small>Qisqa video, 5 MB gacha</small></span></button>
+  <button data-k="doc">📄 <span>Hujjat<small>PDF yoki matn fayli</small></span></button>
+</div>
+<input type="file" id="fi" hidden multiple>
+<div id="att"></div>
 <form id="f" autocomplete="off">
+  <button type="button" id="plus" aria-label="Fayl qo'shish">+</button>
   <input id="txt" placeholder="Yoki shu yerga yozing…" enterkeyhint="send">
   <button id="send" aria-label="Yuborish">➤</button>
 </form>
@@ -121,14 +143,21 @@ const ERR = {
   limit: "Bugungi xabarlar limiti tugadi. Ertaga yana gaplashamiz! 💜",
   plan_required: 'Bepul sinov muddati tugadi. Davom etish uchun <a href="/yuklab-olish/">ilovada</a> tarif tanlang.',
   ai_unavailable: "Hozir javob bera olmadim, birozdan keyin yana urinib ko'ring.",
+  file_too_big: "Fayl juda katta. 5 MB gacha bo'lgan rasm, qisqa video yoki hujjat yuboring.",
 };
 
-async function ask(text) {
-  add("u", text);
+async function ask(text, files = []) {
+  const b = add("u", text);
+  for (const f of files) {
+    if (f.thumb) { const im = document.createElement("img"); im.className = "th"; im.src = f.thumb; b.prepend(im); }
+    else b.prepend(document.createTextNode(`📎 ${f.name}\n`));
+  }
+  log.scrollTop = log.scrollHeight;
   // Wake word alone: answer at once.
-  if (/^\s*(zayra|zaira|зайра)[\s.!?,]*$/i.test(text)) return reply("Labbay? Eshitaman 😊");
-  setState("thinking", "O'ylayapman…");
-  const r = await call("mia-chat", { message: text, mode: "chat", voice: voiceOut, tools: ["web", "weather", "currency", "prayer"] });
+  if (!files.length && /^\s*(zayra|zaira|зайра)[\s.!?,]*$/i.test(text)) return reply("Labbay? Eshitaman 😊");
+  setState("thinking", files.length ? "Faylni ko'ryapman…" : "O'ylayapman…");
+  const r = await call("mia-chat", { message: text, mode: "chat", voice: voiceOut, tools: ["web", "weather", "currency", "prayer"],
+    files: files.map((f) => ({ mime: f.mime, data: f.data, name: f.name })) });
   if (r.reply) return reply(r.reply);
   const msg = ERR[r.error] || "Xatolik yuz berdi. Internetni tekshiring.";
   add("sys", "", msg);
@@ -248,19 +277,87 @@ $("mute").onclick = () => {
 $("f").onsubmit = async (e) => {
   e.preventDefault();
   const t = $("txt").value.trim();
-  if (!t || busy) return;
+  if ((!t && !pending.length) || busy) return;
+  const files = pending.splice(0); drawAtt();
   $("txt").value = "";
   busy = true;
-  if (await ensureAuth()) await ask(t);
+  if (await ensureAuth()) await ask(t, files);
   busy = false;
 };
+
+// ---- "+" : photos, screenshots, camera, short videos, documents (owner 25 Dec 2026) ----
+const pending = [];
+const MAX_FILES = 3, MAX_BYTES = 5 * 1024 * 1024;
+const ACCEPT = { photo: "image/*", camera: "image/*", video: "video/*", doc: "application/pdf,text/plain,text/csv,.pdf,.txt,.csv,.md" };
+const menu = $("menu"), fi = $("fi");
+$("plus").onclick = (e) => { e.stopPropagation(); menu.classList.toggle("open"); };
+document.addEventListener("click", (e) => { if (!menu.contains(e.target)) menu.classList.remove("open"); });
+menu.querySelectorAll("button").forEach((b) => b.onclick = () => {
+  const k = b.dataset.k;
+  menu.classList.remove("open");
+  fi.accept = ACCEPT[k];
+  if (k === "camera") fi.setAttribute("capture", "environment"); else fi.removeAttribute("capture");
+  fi.multiple = k !== "camera";
+  fi.value = ""; fi.click();
+});
+const readB64 = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.readAsDataURL(blob); });
+// Photos are shrunk to ~1600 px JPEG so they upload fast on mobile data.
+async function shrink(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.85);
+  } catch (_) { return null; }
+}
+fi.onchange = async () => {
+  for (const file of [...fi.files]) {
+    if (pending.length >= MAX_FILES) { add("sys", "Bir xabarga 3 tagacha fayl qo'shish mumkin."); break; }
+    let url, mime = (file.type || "").toLowerCase();
+    if (!mime && /\.(txt|md)$/i.test(file.name)) mime = "text/plain";
+    if (!mime && /\.csv$/i.test(file.name)) mime = "text/csv";
+    if (!mime && /\.pdf$/i.test(file.name)) mime = "application/pdf";
+    if (mime.startsWith("image/")) { url = await shrink(file); mime = "image/jpeg"; }
+    if (!url) {
+      if (file.size > MAX_BYTES) { add("sys", `"${file.name}" juda katta (${(file.size / 1048576).toFixed(1)} MB). 5 MB gacha fayl yuboring.`); continue; }
+      if (!/^(video\/|audio\/|application\/pdf|text\/)/.test(mime)) { add("sys", `"${file.name}" turini ochib bo'lmaydi. Rasm, video, PDF yoki matn fayli yuboring.`); continue; }
+      url = await readB64(file);
+    }
+    if (mime === "video/x-m4v") mime = "video/mp4";
+    pending.push({ name: file.name || "rasm.jpg", mime, data: url.split(",")[1], thumb: mime.startsWith("image/") ? url : null });
+  }
+  drawAtt();
+  if (pending.length) $("txt").focus();
+};
+function drawAtt() {
+  const box = $("att"); box.innerHTML = "";
+  pending.forEach((f, i) => {
+    const c = document.createElement("div"); c.className = "chip";
+    if (f.thumb) { const im = document.createElement("img"); im.src = f.thumb; c.append(im); }
+    else { const s = document.createElement("span"); s.textContent = (f.mime.startsWith("video/") ? "🎬 " : "📄 ") + f.name; c.append(s); }
+    const x = document.createElement("b"); x.textContent = "×"; x.onclick = () => { pending.splice(i, 1); drawAtt(); }; c.append(x);
+    box.append(c);
+  });
+  box.classList.toggle("on", pending.length > 0);
+  $("txt").placeholder = pending.length ? "Savolingizni yozing (ixtiyoriy)…" : "Yoki shu yerga yozing…";
+}
 
 // iPhone hint when opened in Safari, not from the home screen.
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
 if (ios && !navigator.standalone) $("ios").style.display = "block";
+// The microphone needs HTTPS: when the page was opened over http, move to https as soon as it works.
+if (location.protocol === "http:" && location.hostname !== "localhost") {
+  fetch("https://" + location.host + "/app/manifest.webmanifest", { mode: "no-cors", cache: "no-store" })
+    .then(() => location.replace("https://" + location.host + location.pathname + location.search))
+    .catch(() => {});
+}
 if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
   $("start").style.display = "none";
-  statusEl.textContent = "Bu brauzerda ovoz ishlamaydi — pastda yozing.";
+  statusEl.textContent = location.protocol === "http:"
+    ? "Ovoz xavfsiz ulanishda (https) ishlaydi — hozircha pastda yozing."
+    : "Bu brauzerda ovoz ishlamaydi — pastda yozing.";
 }
 </script>
 </body>
