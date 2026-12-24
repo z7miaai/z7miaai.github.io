@@ -1,0 +1,32 @@
+name: Zayra media for the web app
+# Makes light copies of Zayra's picture and loop video (from Zayra's own Supabase storage) for zayra.uz/app.
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/media.yml"]
+permissions:
+  contents: write
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and shrink
+        run: |
+          set -e
+          BASE=https://qtkeamjtcrnoekfoqhlf.supabase.co/storage/v1/object/public/media
+          curl -fsSL -o /tmp/a.png "$BASE/mia_a.png"
+          curl -fsSL -o /tmp/loop.mp4 "$BASE/mia_loop.mp4"
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg webp >/dev/null
+          mkdir -p app/media
+          ffmpeg -v error -y -i /tmp/a.png -vf "scale=640:-2" -q:v 4 app/media/zayra.jpg
+          ffmpeg -v error -y -i /tmp/a.png -vf "scale=640:-2" -quality 72 app/media/zayra.webp || true
+          ffmpeg -v error -y -i /tmp/a.png -vf "crop='min(iw,ih)':'min(iw,ih)':(iw-min(iw\,ih))/2:0,scale=192:192" -q:v 4 app/media/zayra-face.jpg
+          ffmpeg -v error -y -i /tmp/loop.mp4 -an -vf "scale=480:-2,fps=24" -c:v libx264 -preset slow -crf 30 -pix_fmt yuv420p -movflags +faststart app/media/zayra-loop.mp4
+          ls -la app/media
+      - name: Commit
+        run: |
+          git config user.name "zayra-bot"; git config user.email "zayra.uz.app@gmail.com"
+          git add app/media
+          git diff --cached --quiet || git commit -m "web app: light Zayra picture and loop video"
+          git push
