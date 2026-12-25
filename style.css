@@ -5,7 +5,8 @@ a{color:var(--c);text-decoration:none}a:hover{text-decoration:underline}
 .wrap{max-width:860px;margin:0 auto;padding:0 20px}
 header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(15,11,23,.92);backdrop-filter:blur(8px);z-index:5}
 header .wrap{display:flex;align-items:center;gap:18px;height:60px}
-.logo{font-weight:800;font-size:22px;letter-spacing:.5px;color:var(--txt)}
+.logo{font-weight:800;font-size:22px;letter-spacing:.5px;color:var(--txt);display:inline-flex;align-items:center;gap:8px}
+.logo img{width:34px;height:34px;display:block}
 .logo b{background:linear-gradient(90deg,var(--v),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
 nav{margin-left:auto;display:flex;gap:16px;font-size:15px}nav a{color:var(--mut);white-space:nowrap}nav a:hover{color:var(--txt);text-decoration:none}
 .hero{padding:64px 0 40px;text-align:center}
