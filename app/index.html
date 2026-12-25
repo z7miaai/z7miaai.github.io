@@ -18,7 +18,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line)}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);position:relative}
 header a.logo{font-weight:800;font-size:20px;background:linear-gradient(90deg,var(--v),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
 header .sp{flex:1}
 .ib{background:none;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:6px 10px;font-size:15px}
@@ -100,7 +100,7 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 </head>
 <body>
 <header>
-  <a class="logo" href="/"><img src="/z7.png" alt="Z7" width="30" height="30" style="vertical-align:middle;margin-right:6px;-webkit-text-fill-color:initial">Zayra</a><span id="mode"></span><span class="sp"></span>
+  <a class="logo" href="/">Zayra</a><a href="/" aria-label="Z7" style="position:absolute;left:50%;transform:translateX(-50%);line-height:0"><img src="/z7.png" alt="Z7" width="38" height="38"></a><span id="mode"></span><span class="sp"></span>
   <button class="ib" id="mute" title="Ovoz">🔊</button>
   <button id="burger" aria-label="Menyu">☰</button>
 </header>
