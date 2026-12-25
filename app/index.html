@@ -68,16 +68,45 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 .m img.th{display:block;max-width:220px;max-height:220px;border-radius:10px;margin-bottom:6px}
 #burger{background:none;border:1px solid var(--line);color:var(--txt);border-radius:10px;width:40px;height:36px;font-size:20px;line-height:1}
 #mode{font-size:13px;color:var(--c);border:1px solid var(--line);border-radius:999px;padding:2px 10px;display:none}
-#drawer{position:fixed;inset:0;z-index:10;display:none}
-#drawer.open{display:block}
-#drawer .bg{position:absolute;inset:0;background:#0009}
-#drawer .pane{position:absolute;top:0;right:0;bottom:0;width:min(330px,88vw);background:var(--card);border-left:1px solid var(--line);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 12px 24px}
-.dh{display:flex;align-items:center;gap:12px;padding:4px 6px 12px;border-bottom:1px solid var(--line);margin-bottom:8px}
-.dh img{width:48px;height:48px;border-radius:50%;object-fit:cover}
-.dh b{font-size:18px}.dh small{display:block;color:var(--c);font-size:12px}
-.di{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--txt);font-size:16px;padding:11px 10px;border-radius:10px;text-align:left;text-decoration:none}
-.di:active,.di.on{background:#2d2147}
-.dsec{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:12px 10px 4px}
+#drawer{position:fixed;inset:0;z-index:10;visibility:hidden}
+#drawer.open{visibility:visible}
+#drawer .bg{position:absolute;inset:0;background:#05030acc;backdrop-filter:blur(3px);opacity:0;transition:opacity .25s}
+#drawer.open .bg{opacity:1}
+#drawer .pane{position:absolute;top:0;right:0;bottom:0;width:min(340px,90vw);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 14px 28px;
+  background:linear-gradient(160deg,#211836f2,#120d1ef7 60%);border-left:1px solid #8b5cf633;border-radius:22px 0 0 22px;
+  box-shadow:-20px 0 60px #0009;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#drawer.open .pane{transform:none}
+.dh{display:flex;align-items:center;gap:12px;padding:4px 2px 16px}
+.dh .av{width:52px;height:52px;border-radius:50%;padding:2px;background:conic-gradient(var(--v),var(--p),var(--c),var(--v));flex:none}
+.dh .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center 6%;display:block;border:2px solid #120d1e}
+.dh .who{flex:1}.dh b{font-size:19px;display:block}
+.dh small{display:flex;align-items:center;gap:6px;color:var(--c);font-size:12.5px}
+.dh small i{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e}
+.dh .x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#ffffff0a;color:var(--mut);font-size:14px}
+.newchat{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:700;color:#fff;
+  background:linear-gradient(90deg,var(--v),var(--p));box-shadow:0 8px 24px #8b5cf640}
+.newchat span{font-size:20px;line-height:1}
+.dsec{color:var(--mut);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;margin:20px 4px 8px}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mt{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid #ffffff0f;background:#ffffff08;border-radius:14px;padding:10px 2px 9px;color:var(--txt);font-size:11.5px;transition:transform .15s,background .15s}
+.mt span{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:19px;background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 35%,transparent)}
+.mt:active{transform:scale(.95)}
+.mt.on{background:#8b5cf62e;border-color:#8b5cf688}
+.prem{margin-top:12px}
+.prem,.li{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--txt);text-align:left;padding:11px 10px;border-radius:14px}
+.prem{background:linear-gradient(#1a1328,#1a1328) padding-box,linear-gradient(90deg,#f59e0b,var(--p),var(--v)) border-box;border:1px solid transparent}
+.ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex:none;background:color-mix(in srgb,var(--c,#f59e0b) 22%,transparent)}
+.prem .ic{background:#f59e0b2e}
+.tx{flex:1;min-width:0}.tx b{display:block;font-size:15px;font-weight:600}.tx small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{color:var(--mut);font-size:22px;transition:transform .2s}
+.open-sub .chev{transform:rotate(90deg)}
+.card{background:#ffffff07;border:1px solid #ffffff0d;border-radius:16px;padding:4px}
+.card .li:active,.prem:active{background:#ffffff0d}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.links a{flex:1;text-align:center;font-size:13px;color:var(--txt);text-decoration:none;padding:9px 6px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff0d}
+.byz7{display:flex;align-items:center;justify-content:center;gap:7px;opacity:.35;margin-top:18px;font-size:12px;color:var(--mut)}
+.di{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--txt);font-size:15px;padding:10px;border-radius:10px;text-align:left;text-decoration:none}
+.di.on{background:#2d2147}
 .sub{display:none}.sub.open{display:block}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border-radius:10px}
 .row small{display:block;color:var(--mut);font-size:12px}
@@ -116,38 +145,46 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 <div id="drawer" aria-hidden="true">
   <div class="bg"></div>
   <nav class="pane">
-    <div class="dh"><img src="/app/media/zayra-chair.jpg" alt="" style="object-position:center 8%"><div><b>Zayra</b><small>● Onlayn · tayyor</small></div></div>
-    <button class="di" data-mode="chat">💬 Yangi suhbat</button>
+    <div class="dh">
+      <div class="av"><img src="/app/media/zayra-chair.jpg" alt=""></div>
+      <div class="who"><b>Zayra</b><small><i></i>Onlayn · tayyor</small></div>
+      <button class="x" id="dClose" aria-label="Yopish">✕</button>
+    </div>
+    <button class="newchat" data-mode="chat"><span>＋</span> Yangi suhbat</button>
     <div class="dsec">Rejimlar</div>
-    <button class="di" data-mode="stories">🧸 Ertaklar</button>
-    <button class="di" data-mode="lessons">🎓 Darslar</button>
-    <button class="di" data-mode="ideas">💡 G'oyalar</button>
-    <button class="di" data-mode="shopping">🛒 Xaridlar</button>
-    <button class="di" data-mode="library">📚 Kutubxona</button>
-    <button class="di" data-mode="movies">🎬 Kino</button>
-    <button class="di" data-mode="travel">🧭 Sayohat gidi</button>
-    <button class="di" data-sub="plans">👑 Tariflar</button>
+    <div class="modes">
+      <button class="mt" data-mode="stories" style="--c:#f59e0b"><span>🧸</span>Ertaklar</button>
+      <button class="mt" data-mode="lessons" style="--c:#22d3ee"><span>🎓</span>Darslar</button>
+      <button class="mt" data-mode="ideas" style="--c:#facc15"><span>💡</span>G'oyalar</button>
+      <button class="mt" data-mode="shopping" style="--c:#34d399"><span>🛒</span>Xaridlar</button>
+      <button class="mt" data-mode="library" style="--c:#a78bfa"><span>📚</span>Kitoblar</button>
+      <button class="mt" data-mode="movies" style="--c:#f472b6"><span>🎬</span>Kino</button>
+      <button class="mt" data-mode="travel" style="--c:#60a5fa"><span>🧭</span>Sayohat</button>
+      <button class="mt" data-mode="chat" style="--c:#8b5cf6"><span>💬</span>Suhbat</button>
+    </div>
+    <button class="prem" data-sub="plans"><span class="ic">👑</span><span class="tx"><b>Tariflar</b><small>Ko'proq xabar va imkoniyatlar</small></span><span class="chev">›</span></button>
     <div class="sub" id="sub-plans"><div class="note">Yuklanmoqda…</div></div>
     <div class="dsec">Sozlash</div>
-    <button class="di" data-sub="char">🎭 Xarakter</button>
-    <div class="sub" id="sub-char"></div>
-    <button class="di" data-sub="conn">🔌 Ulanmalar</button>
-    <div class="sub" id="sub-conn"></div>
-    <button class="di" data-sub="set">⚙️ Sozlamalar</button>
-    <div class="sub" id="sub-set">
-      <div class="note">Zayra sizga qanday murojaat qilsin?</div>
-      <div style="padding:0 10px">
-        <label class="note" style="padding:0">Ismingiz</label><input class="fld" id="pName" maxlength="40" autocomplete="given-name">
-        <label class="note" style="padding:0">Qanday murojaat qilsin (masalan: aka, opa, ismingiz)</label><input class="fld" id="pCall" maxlength="40">
-        <button class="btn2" id="pSave">Saqlash</button>
+    <div class="card">
+      <button class="li" data-sub="char"><span class="ic" style="--c:#f472b6">🎭</span><span class="tx"><b>Xarakter</b><small>Zayra qanday bo'lsin</small></span><span class="chev">›</span></button>
+      <div class="sub" id="sub-char"></div>
+      <button class="li" data-sub="conn"><span class="ic" style="--c:#22d3ee">🔌</span><span class="tx"><b>Ulanmalar</b><small>Internet, ob-havo, valyuta, namoz</small></span><span class="chev">›</span></button>
+      <div class="sub" id="sub-conn"></div>
+      <button class="li" data-sub="set"><span class="ic" style="--c:#a78bfa">⚙️</span><span class="tx"><b>Sozlamalar</b><small>Ism, murojaat, ovoz</small></span><span class="chev">›</span></button>
+      <div class="sub" id="sub-set">
+        <div class="note">Zayra sizga qanday murojaat qilsin?</div>
+        <div style="padding:0 10px">
+          <label class="note" style="padding:0">Ismingiz</label><input class="fld" id="pName" maxlength="40" autocomplete="given-name">
+          <label class="note" style="padding:0">Qanday murojaat qilsin (masalan: aka, opa, ismingiz)</label><input class="fld" id="pCall" maxlength="40">
+          <button class="btn2" id="pSave">Saqlash</button>
+        </div>
+        <div class="row"><span>🔊 Javoblarni ovoz bilan o'qish</span><input type="checkbox" class="sw" id="swVoice"></div>
       </div>
-      <div class="row"><span>🔊 Javoblarni ovoz bilan o'qish</span><input type="checkbox" class="sw" id="swVoice"></div>
     </div>
-    <div class="dsec">Boshqa</div>
-    <a class="di" href="/yuklab-olish/">📱 Ilovani yuklab olish</a>
-    <a class="di" href="/foydali/">💡 Foydali maqolalar</a>
-    <a class="di" href="/haqida/">ℹ️ Zayra haqida</a>
-    <div style="display:flex;align-items:center;gap:8px;opacity:.4;margin:18px 10px 0;font-size:12px;color:var(--mut)"><img src="/z7.png" alt="Z7" width="20" height="20">Z7 tomonidan yaratilgan</div>
+    <div class="links">
+      <a href="/yuklab-olish/">📱 Ilova</a><a href="/foydali/">💡 Maqolalar</a><a href="/haqida/">ℹ️ Haqida</a>
+    </div>
+    <div class="byz7"><img src="/z7.png" alt="Z7" width="18" height="18">Z7 tomonidan yaratilgan</div>
   </nav>
 </div>
 <div id="menu" role="menu">
@@ -458,6 +495,7 @@ const drawer = $("drawer");
 const openDrawer = (v) => { drawer.classList.toggle("open", v); drawer.setAttribute("aria-hidden", v ? "false" : "true"); };
 $("burger").onclick = () => openDrawer(true);
 drawer.querySelector(".bg").onclick = () => openDrawer(false);
+$("dClose").onclick = () => openDrawer(false);
 function setMode(m) {
   mode = m;
   drawer.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === m && m !== "chat"));
@@ -469,7 +507,8 @@ drawer.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => setMode(
 drawer.querySelectorAll("[data-sub]").forEach((b) => b.onclick = () => {
   const el = $("sub-" + b.dataset.sub), open = !el.classList.contains("open");
   drawer.querySelectorAll(".sub").forEach((x) => x.classList.remove("open"));
-  el.classList.toggle("open", open);
+  drawer.querySelectorAll("[data-sub]").forEach((x) => x.classList.remove("open-sub"));
+  el.classList.toggle("open", open); b.classList.toggle("open-sub", open);
   if (open && b.dataset.sub === "set") loadProfile();
   if (open && b.dataset.sub === "plans") loadPlans();
 });
