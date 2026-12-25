@@ -363,9 +363,36 @@ async function reply(text) {
     setState("speaking", "Gapiryapman… (to'xtatish uchun sharni bosing)");
     const t = await call("mia-tts", { text, lang: LANG, rate: 1.0 });
     if (t.audio) await play(t.audio, t.format === "wav" ? "audio/wav" : "audio/mpeg");
+    else await browserSpeak(text); // Gemini voice quota used up or offline: the phone's own voice reads it
   }
   setState(running ? "listening" : "", running ? "Tinglayapman… gapiravering" : "Savolingizni yozing yoki 🎙 bosing");
 }
+
+// Backup voice: the browser's built-in speech, only in a voice of the user's language (Uzbek falls back to Turkish, which reads Latin Uzbek well).
+function pickVoice() {
+  const vs = window.speechSynthesis?.getVoices?.() ?? [];
+  const base = LANG.split("_")[0];
+  for (const want of base === "uz" ? ["uz", "tr"] : [base]) {
+    const v = vs.find((x) => x.lang?.toLowerCase().startsWith(want));
+    if (v) return v;
+  }
+  return null;
+}
+try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (_) {}
+function browserSpeak(text) {
+  return new Promise((resolve) => {
+    try {
+      const v = pickVoice(); if (!v) return resolve();
+      const clean = text.replace(/https?:\/\/\S+/g, "").replace(/[*_#`>|]/g, "").replace(/\s+/g, " ").trim().slice(0, 1200);
+      if (!clean) return resolve();
+      const u = new SpeechSynthesisUtterance(clean);
+      u.voice = v; u.lang = v.lang; u.rate = 1;
+      u.onend = u.onerror = () => resolve();
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (_) { resolve(); }
+  });
+}
+const stopSpeech = () => { try { speechSynthesis.cancel(); } catch (_) {} };
 
 function play(b64, mime) {
   return new Promise((resolve) => {
@@ -452,20 +479,20 @@ async function start() {
   else setState("listening", "Tinglayapman… gapiravering");
 }
 function stop() {
-  running = false; busy = false; closeMic(); player.pause();
+  running = false; busy = false; closeMic(); player.pause(); stopSpeech();
   $("start").textContent = "🎙 Gaplashishni boshlash";
   setState("", "To'xtatildi. Yana boshlash uchun 🎙 bosing");
 }
 
 $("start").onclick = () => (running ? stop() : start());
 $("orb").onclick = () => {
-  if (document.body.classList.contains("speaking")) { player.pause(); return; }
+  if (document.body.classList.contains("speaking")) { player.pause(); stopSpeech(); return; }
   running ? stop() : start();
 };
 $("mute").onclick = () => {
   voiceOut = !voiceOut; $("mute").textContent = voiceOut ? "🔊" : "🔇";
   if ($("swVoice")) $("swVoice").checked = voiceOut;
-  if (!voiceOut) player.pause();
+  if (!voiceOut) { player.pause(); stopSpeech(); }
   try { localStorage.setItem("zayra-mute", voiceOut ? "0" : "1"); } catch (_) {}
 };
 $("f").onsubmit = async (e) => {
