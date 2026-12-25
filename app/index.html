@@ -130,14 +130,43 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 .acct .in button{border:1px solid var(--line);background:none;color:var(--mut);border-radius:10px;padding:6px 10px;font-size:13px}
 .acct .login{width:100%;border:1px solid #8b5cf666;background:#8b5cf61a;color:var(--txt);border-radius:14px;padding:11px;font-size:15px;font-weight:600}
 .usage{height:6px;border-radius:3px;background:#ffffff12;overflow:hidden;margin-top:6px}.usage i{display:block;height:100%;background:linear-gradient(90deg,var(--v),var(--p))}
-#auth{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:#05030acc;backdrop-filter:blur(4px);padding:16px}
-#auth.open{display:grid}
-.abox{position:relative;width:min(380px,100%);background:linear-gradient(160deg,#241a3a,#140f20);border:1px solid #8b5cf644;border-radius:22px;padding:22px 18px 14px;box-shadow:0 30px 80px #000a}
-.abox .x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#ffffff0a;color:var(--mut)}
-.aimg{display:block;width:74px;height:74px;border-radius:50%;object-fit:cover;object-position:center 6%;margin:0 auto 10px;border:2px solid #8b5cf6}
-.abox h3{text-align:center;margin:0 0 4px;font-size:20px}
-.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:12px;padding:12px;background:#fff;color:#1f1f1f;font-weight:600;font-size:15px;margin:10px 0 4px}
-.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;margin:8px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+#auth{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:#fff;overflow:auto}
+#auth.open{display:flex}
+.ahero{position:relative;flex:none;height:min(52vh,420px);background:linear-gradient(160deg,#2a1c8f,#1a1160 60%,#120c45);overflow:hidden;transition:height .9s cubic-bezier(.7,0,.2,1)}
+#auth.intro .ahero{height:100vh}
+.wv{position:absolute;left:0;top:14%;width:200%;height:46%;transform:translateY(240%);transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+#auth.ready .wv{transform:translateY(0)}
+.w4{transform:translateY(105%)}
+.wv path{fill:currentColor}
+.w1,.w2,.w3{-webkit-mask-image:linear-gradient(#000 45%,transparent 92%);mask-image:linear-gradient(#000 45%,transparent 92%)}
+.w1{color:#4f7dff;opacity:.85;transition-delay:.05s;animation:wave 9s linear infinite}
+.w2{color:#c084fc;opacity:.85;transition-delay:.15s;animation:wave 7s linear infinite reverse}
+.w3{color:#60c5ff;opacity:.6;transition-delay:.25s;animation:wave 11s linear infinite}
+.w4{color:#ffffff;transition-delay:.35s;animation:wave 13s linear infinite reverse;top:auto;bottom:-2px;height:16%}
+@keyframes wave{from{margin-left:0}to{margin-left:-100%}}
+.ax{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:3;width:34px;height:34px;border-radius:50%;border:0;background:#ffffff22;color:#fff;font-size:14px}
+.abrand{position:absolute;z-index:2;display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:22px;left:22px;top:calc(18px + env(safe-area-inset-top));transition:all .9s cubic-bezier(.7,0,.2,1)}
+.abrand img{width:40px;height:40px;border-radius:50%;transition:all .9s cubic-bezier(.7,0,.2,1)}
+#auth.intro .abrand{left:50%;top:44%;transform:translate(-50%,-50%);font-size:40px}
+#auth.intro .abrand img{width:84px;height:84px}
+.ahead{position:absolute;z-index:2;left:22px;right:22px;bottom:17%;color:#fff;opacity:0;transform:translateY(16px);transition:all .7s .55s}
+#auth.ready .ahead{opacity:1;transform:none}
+.ahead h2{margin:0;font-size:clamp(30px,8vw,40px);font-weight:500;letter-spacing:-.01em}
+.ahead p{margin:6px 0 0;color:#ffffffcc;font-size:15px}
+.acard{flex:1;background:#fff;color:#1e1b2e;padding:8px 24px calc(24px + env(safe-area-inset-bottom));max-width:480px;width:100%;margin:0 auto;box-sizing:border-box;opacity:0;transform:translateY(30px);transition:all .6s .7s}
+#auth.ready .acard{opacity:1;transform:none}
+.afld{display:flex;align-items:center;gap:12px;border-bottom:1.5px solid #e5e3ef;padding:14px 2px 10px;margin-bottom:14px}
+.afld:focus-within{border-color:#6d5cf6}
+.afld input{flex:1;border:0;outline:0;font-size:16px;color:#1e1b2e;background:none}
+.abtn{width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(90deg,#6d5cf6,#4f46e5);box-shadow:0 8px 20px #4f46e540;margin-top:6px}
+.abtn:disabled{opacity:.6}
+.alnk{display:block;margin:12px auto 0;background:none;border:0;color:#5b4ee6;font-size:14px}
+.anote{color:#6b6880;font-size:14px;text-align:center;margin:4px 0 8px}
+.amsg{color:#e11d48;font-size:13.5px;text-align:center;min-height:18px;margin:8px 0}
+.aor{display:flex;align-items:center;gap:12px;color:#8b88a0;font-size:13px;margin:6px 0 14px}.aor::before,.aor::after{content:"";flex:1;height:1px;background:#e5e3ef}
+.agbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px solid #e5e3ef;background:#fff;border-radius:14px;padding:13px;font-size:15px;font-weight:600;color:#1e1b2e}
+.aterms{color:#9a97ad;font-size:12px;text-align:center;margin-top:18px}.aterms a{color:#5b4ee6}
+@media (prefers-reduced-motion:reduce){.wv{animation:none}}
 .lnk{display:block;margin:8px auto 0;background:none;border:0;color:var(--c);font-size:14px}
 .cat{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px}
 .cat .ci{font-size:22px;width:30px;text-align:center}.cat .ct{flex:1;min-width:0}.cat .ct b{display:block;font-size:14.5px}.cat .ct small{color:var(--mut);font-size:12px}
@@ -230,24 +259,30 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
   </nav>
 </div>
 <div id="auth" aria-hidden="true">
-  <div class="abox">
-    <button class="x" id="aClose" aria-label="Yopish">✕</button>
-    <img src="/app/media/zayra-chair.jpg" alt="" class="aimg">
-    <h3 id="aTitle">Zayra'ga xush kelibsiz</h3>
-    <p class="note" id="aSub" style="text-align:center">Suhbatni davom ettirish uchun bepul ro'yxatdan o'ting. Suhbatlaringiz va sozlamalaringiz saqlanadi.</p>
-    <button class="gbtn" id="aGoogle" style="display:none"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Google bilan kirish</button>
-    <div class="or" id="aOr" style="display:none"><span>yoki</span></div>
+  <div class="ahero">
+    <svg class="wv w1" viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 120 C100 50 200 50 300 120 S500 190 600 120 S700 50 900 120 S1100 190 1200 120 V300 H0Z"/></svg>
+    <svg class="wv w2" viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 150 C100 90 200 90 300 150 S500 210 600 150 S700 90 900 150 S1100 210 1200 150 V300 H0Z"/></svg>
+    <svg class="wv w3" viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 175 C100 125 200 125 300 175 S500 225 600 175 S700 125 900 175 S1100 225 1200 175 V300 H0Z"/></svg>
+    <svg class="wv w4" viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 205 C100 165 200 165 300 205 S500 245 600 205 S700 165 900 205 S1100 245 1200 205 V300 H0Z"/></svg>
+    <button class="ax" id="aClose" aria-label="Yopish">✕</button>
+    <div class="abrand"><img src="/app/media/zayra-gul-sm.gif" alt=""><span>Zayra</span></div>
+    <div class="ahead"><h2 id="aTitle">Xush kelibsiz</h2><p id="aSub">Suhbatni to'xtagan joyingizdan davom ettiring.</p></div>
+  </div>
+  <div class="acard">
     <div id="aStep1">
-      <input class="fld" id="aEmail" type="email" inputmode="email" autocomplete="email" placeholder="E-pochtangiz">
-      <button class="btn2" id="aSend">Kod yuborish</button>
+      <label class="afld"><span>✉️</span><input id="aEmail" type="email" inputmode="email" autocomplete="email" placeholder="E-pochta"></label>
+      <button class="abtn" id="aSend">Kod yuborish</button>
     </div>
     <div id="aStep2" style="display:none">
-      <p class="note" id="aSent" style="text-align:center"></p>
-      <input class="fld" id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Koddagi raqamlar" style="text-align:center;letter-spacing:.3em;font-size:20px">
-      <button class="btn2" id="aVerify">Kirish</button>
-      <button class="lnk" id="aBack">Boshqa pochta</button>
+      <p class="anote" id="aSent"></p>
+      <label class="afld"><span>🔑</span><input id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Koddagi raqamlar" style="letter-spacing:.25em"></label>
+      <button class="abtn" id="aVerify">Kirish</button>
+      <button class="alnk" id="aBack">← Boshqa pochta</button>
     </div>
-    <p class="note" id="aMsg" style="text-align:center;color:#fca5a5;min-height:18px"></p>
+    <p class="amsg" id="aMsg"></p>
+    <div class="aor" id="aOr" style="display:none"><span>yoki davom eting</span></div>
+    <button class="agbtn" id="aGoogle" style="display:none"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Google bilan</button>
+    <p class="aterms">Davom etib, <a href="/shartlar/" target="_blank">shartlar</a> va <a href="/maxfiylik/" target="_blank">maxfiylik siyosati</a>ga rozilik bildirasiz.</p>
   </div>
 </div>
 <div id="menu" role="menu">
@@ -744,9 +779,11 @@ async function loadUsage() {
   drawAcct();
 }
 function openAuth(gate = true) {
-  $("aTitle").textContent = gate ? "Davom etish uchun kiring" : "Zayra'ga xush kelibsiz";
+  $("aTitle").textContent = gate ? "Davom etamiz" : "Xush kelibsiz"; $("aSub").textContent = gate ? "Bepul ro'yxatdan o'ting — suhbatlaringiz saqlanadi." : "Suhbatni to'xtagan joyingizdan davom ettiring.";
   $("aMsg").textContent = ""; $("aStep1").style.display = "block"; $("aStep2").style.display = "none";
-  $("auth").classList.add("open"); $("auth").setAttribute("aria-hidden", "false");
+  const A = $("auth"); A.classList.remove("ready"); A.classList.add("open", "intro"); A.setAttribute("aria-hidden", "false");
+  // splash: the flower in the middle, then the waves rise and the form slides up
+  setTimeout(() => A.classList.add("ready"), 650); setTimeout(() => A.classList.remove("intro"), 900);
 }
 const closeAuth = () => { $("auth").classList.remove("open"); $("auth").setAttribute("aria-hidden", "true"); };
 $("aClose").onclick = closeAuth;
