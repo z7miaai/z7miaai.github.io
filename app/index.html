@@ -181,9 +181,17 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 .otp.bad .ocells{animation:shake .45s}
 .otp.bad .ocells b{border-color:#f43f5e;background:#fff1f3;color:#e11d48}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-.otp.ok .ocells b{transform:scale(.2);opacity:0}
-.otp.ok .ocells b:nth-child(1){transform:translateX(150%) scale(.2)}.otp.ok .ocells b:nth-child(2){transform:translateX(90%) scale(.2)}.otp.ok .ocells b:nth-child(3){transform:translateX(30%) scale(.2)}
-.otp.ok .ocells b:nth-child(4){transform:translateX(-30%) scale(.2)}.otp.ok .ocells b:nth-child(5){transform:translateX(-90%) scale(.2)}.otp.ok .ocells b:nth-child(6){transform:translateX(-150%) scale(.2)}
+.otp{transition:height .45s cubic-bezier(.7,0,.2,1)}
+.otp.link{height:170px}
+.otp.link .ocells{grid-template-columns:repeat(3,58px);grid-template-rows:58px 58px;justify-content:center;column-gap:52px;row-gap:46px;padding-top:4px}
+.otp.link .ocells b{transition:background .3s,border-color .3s,color .3s,box-shadow .3s,transform .35s,opacity .35s}
+.ocells b.g{background:linear-gradient(160deg,#3fbf6b,#1f8f4a);border-color:#86efac;color:#fff;box-shadow:0 0 0 4px #4ade8033,0 8px 22px #16a34a55}
+.olines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+.olines polyline{fill:none;stroke:#7dffb0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:url(#oglow);opacity:0}
+.otp.link .olines polyline{opacity:1;transition:stroke-dashoffset .75s cubic-bezier(.6,0,.3,1)}
+.otp.link .ocells b{position:relative;z-index:2}
+.otp.ok .olines polyline{opacity:0;transition:opacity .2s}
+.otp.ok .ocells b{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}
 .ook{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:18px;display:grid;place-items:center;font-size:30px;color:#fff;font-weight:800;background:linear-gradient(160deg,#4ade80,#16a34a);box-shadow:0 10px 30px #16a34a55;transform:scale(0) rotate(-20deg);transition:transform .45s .25s cubic-bezier(.3,1.6,.5,1)}
 .otp.ok .ook{transform:scale(1) rotate(0)}
 .abtn.okb,.abtn.okb:disabled{opacity:1;background:linear-gradient(90deg,#4ade80,#16a34a);box-shadow:0 8px 20px #16a34a40}
@@ -305,6 +313,7 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
       <div class="otp" id="otp">
         <input id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Kod">
         <div class="ocells"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+        <svg class="olines" aria-hidden="true"><defs><filter id="oglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polyline id="ol1"/><polyline id="ol2"/></svg>
         <div class="ook">✓</div>
       </div>
       <button class="abtn" id="aVerify" disabled>Tasdiqlash</button>
@@ -862,30 +871,67 @@ function startResend() {
   tick(); resendT = setInterval(tick, 1000);
 }
 $("aResend").onclick = () => $("aSend").click();
+let otpAnim = null; // resolves when the success animation has played
 async function verifyCode() {
   const email = $("aEmail").value.trim(), token = $("aCode").value.replace(/\D/g, "");
   if (token.length < 6) { $("aMsg").textContent = "Koddagi 6 ta raqamni to'liq yozing."; return; }
   const otp = $("otp"), btn = $("aVerify");
   otp.classList.add("busy"); btn.disabled = true; btn.textContent = "Tekshirilmoqda…"; $("aMsg").textContent = "";
+  let done; otpAnim = new Promise((r) => { done = r; });
   const { error } = await db.auth.verifyOtp({ email, token, type: "email" });
   otp.classList.remove("busy");
   if (error) {
+    done(); otpAnim = null;
     otp.classList.add("bad"); btn.textContent = "Tasdiqlash"; btn.disabled = false;
     $("aMsg").textContent = "Kod noto'g'ri yoki eskirgan. Qaytadan urinib ko'ring.";
     if (navigator.vibrate) navigator.vibrate(120);
     setTimeout(() => { $("aCode").value = ""; drawOtp(); $("aCode").focus(); }, 700);
     return;
   }
-  otp.classList.add("ok"); btn.classList.add("okb"); btn.textContent = "✓ Tasdiqlandi";
+  btn.classList.add("okb"); btn.textContent = "✓ Tasdiqlandi";
+  await linkAnim(otp);
+  otp.classList.add("ok");
+  setTimeout(done, 1000);
 }
 $("aVerify").onclick = verifyCode;
+// Success: the 6 cells spread into two rows, glowing lines cross them one by one (each turns green), then they merge into ✓.
+async function linkAnim(otp) {
+  const cells = [...otp.querySelectorAll(".ocells b")];
+  const before = cells.map((c) => c.getBoundingClientRect());
+  otp.classList.add("link");
+  await new Promise((r) => requestAnimationFrame(r));
+  const box = otp.getBoundingClientRect();
+  // FLIP: start each cell where it was, glide to its new place
+  cells.forEach((c, i) => {
+    const now = c.getBoundingClientRect();
+    c.animate([{ transform: `translate(${before[i].left - now.left}px, ${before[i].top - now.top}px)` }, { transform: "none" }],
+      { duration: 480, easing: "cubic-bezier(.7,0,.2,1)" });
+  });
+  await new Promise((r) => setTimeout(r, 470));
+  const ctr = cells.map((c) => { const r = c.getBoundingClientRect(); return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2]; });
+  const cx = box.width / 2, cy = box.height / 2;
+  cells.forEach((c, i) => { c.style.setProperty("--dx", `${cx - ctr[i][0]}px`); c.style.setProperty("--dy", `${cy - ctr[i][1]}px`); });
+  // two crossing zigzags: 1→5→3 and 4→2→6
+  const paths = [[0, 4, 2], [3, 1, 5]];
+  for (const [k, path] of paths.entries()) {
+    const pl = $("ol" + (k + 1));
+    pl.setAttribute("points", path.map((i) => ctr[i].join(",")).join(" "));
+    const len = pl.getTotalLength();
+    pl.style.transition = "none"; pl.style.strokeDasharray = len; pl.style.strokeDashoffset = len;
+    pl.getBoundingClientRect();
+    pl.style.transition = ""; pl.style.strokeDashoffset = 0;
+    path.forEach((i, j) => setTimeout(() => cells[i].classList.add("g"), 60 + j * 330));
+    await new Promise((r) => setTimeout(r, 380));
+  }
+  await new Promise((r) => setTimeout(r, 650));
+}
 db.auth.onAuthStateChange(async (ev, session) => {
   const u = session?.user;
   if (u && !u.is_anonymous && (ev === "SIGNED_IN" || ev === "USER_UPDATED")) {
     await db.from("profiles").upsert({ id: u.id, lang: LANG, updated_at: new Date().toISOString() });
-    if ($("otp").classList.contains("ok")) await new Promise((r) => setTimeout(r, 1200));
+    if (otpAnim) { await otpAnim; otpAnim = null; }
     closeAuth(); ls.set("zayra-asked", "0"); loadUsage();
-    $("otp").classList.remove("ok"); $("aVerify").classList.remove("okb"); $("aVerify").textContent = "Tasdiqlash";
+    $("otp").classList.remove("ok", "link"); $("otp").querySelectorAll(".ocells b").forEach((b) => b.classList.remove("g")); $("aVerify").classList.remove("okb"); $("aVerify").textContent = "Tasdiqlash";
     if (ev === "SIGNED_IN") add("sys", "✅ Xush kelibsiz! Endi bemalol gaplashamiz.");
   }
 });
