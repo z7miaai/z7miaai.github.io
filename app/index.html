@@ -163,6 +163,31 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 .alnk{display:block;margin:12px auto 0;background:none;border:0;color:#5b4ee6;font-size:14px}
 .anote{color:#6b6880;font-size:14px;text-align:center;margin:4px 0 8px}
 .amsg{color:#e11d48;font-size:13.5px;text-align:center;min-height:18px;margin:8px 0}
+.omail{position:relative;width:64px;height:64px;margin:6px auto 10px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:linear-gradient(145deg,#f4f2ff,#e4e0fb);box-shadow:0 8px 20px #6d5cf62e,inset 0 1px 0 #fff}
+.omail i{position:absolute;top:10px;right:10px;width:12px;height:12px;border-radius:50%;background:#f43f5e;box-shadow:0 0 0 3px #fff;animation:ping 1.6s ease-out infinite}
+@keyframes ping{0%{box-shadow:0 0 0 3px #fff,0 0 0 3px #f43f5e66}100%{box-shadow:0 0 0 3px #fff,0 0 0 12px #f43f5e00}}
+.otitle{text-align:center;margin:0;font-size:21px;color:#1e1b2e}
+.otp{position:relative;margin:16px auto 8px;max-width:340px;height:58px}
+.otp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;z-index:2;caret-color:transparent;letter-spacing:40px}
+.ocells{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:100%;transition:all .45s cubic-bezier(.7,0,.2,1)}
+.ocells b{display:grid;place-items:center;border-radius:14px;font-size:24px;font-weight:700;color:#1e1b2e;background:linear-gradient(160deg,#ffffff,#f1effa);border:1.5px solid #e3e0f2;box-shadow:0 6px 14px #1e1b2e0f,inset 0 1px 0 #fff;transition:all .25s}
+.ocells b.f{border-color:#c9c2f7;transform:translateY(-2px)}
+.ocells b.cur{border-color:#6d5cf6;box-shadow:0 0 0 4px #6d5cf622}
+.ocells b.cur::after{content:"";width:2px;height:24px;background:#6d5cf6;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.otp.busy .ocells b{animation:float 1s ease-in-out infinite}
+.otp.busy .ocells b:nth-child(2n){animation-delay:.15s}.otp.busy .ocells b:nth-child(3n){animation-delay:.3s}
+@keyframes float{50%{transform:translateY(-6px) scale(.96)}}
+.otp.bad .ocells{animation:shake .45s}
+.otp.bad .ocells b{border-color:#f43f5e;background:#fff1f3;color:#e11d48}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.otp.ok .ocells b{transform:scale(.2);opacity:0}
+.otp.ok .ocells b:nth-child(1){transform:translateX(150%) scale(.2)}.otp.ok .ocells b:nth-child(2){transform:translateX(90%) scale(.2)}.otp.ok .ocells b:nth-child(3){transform:translateX(30%) scale(.2)}
+.otp.ok .ocells b:nth-child(4){transform:translateX(-30%) scale(.2)}.otp.ok .ocells b:nth-child(5){transform:translateX(-90%) scale(.2)}.otp.ok .ocells b:nth-child(6){transform:translateX(-150%) scale(.2)}
+.ook{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:18px;display:grid;place-items:center;font-size:30px;color:#fff;font-weight:800;background:linear-gradient(160deg,#4ade80,#16a34a);box-shadow:0 10px 30px #16a34a55;transform:scale(0) rotate(-20deg);transition:transform .45s .25s cubic-bezier(.3,1.6,.5,1)}
+.otp.ok .ook{transform:scale(1) rotate(0)}
+.abtn.okb,.abtn.okb:disabled{opacity:1;background:linear-gradient(90deg,#4ade80,#16a34a);box-shadow:0 8px 20px #16a34a40}
+.oresend{text-align:center;color:#8b88a0;font-size:13.5px;margin:12px 0 0}.oresend .alnk{display:inline;margin:0;padding:0}.oresend .alnk:disabled{color:#a8a5bb}
 .aor{display:flex;align-items:center;gap:12px;color:#8b88a0;font-size:13px;margin:6px 0 14px}.aor::before,.aor::after{content:"";flex:1;height:1px;background:#e5e3ef}
 .agbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px solid #e5e3ef;background:#fff;border-radius:14px;padding:13px;font-size:15px;font-weight:600;color:#1e1b2e}
 .aterms{color:#9a97ad;font-size:12px;text-align:center;margin-top:18px}.aterms a{color:#5b4ee6}
@@ -274,9 +299,16 @@ form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
       <button class="abtn" id="aSend">Kod yuborish</button>
     </div>
     <div id="aStep2" style="display:none">
+      <div class="omail"><span>✉️</span><i></i></div>
+      <h3 class="otitle">Pochtangizni tekshiring</h3>
       <p class="anote" id="aSent"></p>
-      <label class="afld"><span>🔑</span><input id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Koddagi raqamlar" style="letter-spacing:.25em"></label>
-      <button class="abtn" id="aVerify">Kirish</button>
+      <div class="otp" id="otp">
+        <input id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Kod">
+        <div class="ocells"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+        <div class="ook">✓</div>
+      </div>
+      <button class="abtn" id="aVerify" disabled>Tasdiqlash</button>
+      <p class="oresend">Kod kelmadimi? <button class="alnk" id="aResend" disabled>Qayta yuborish · <span id="aTimer">0:30</span></button></p>
       <button class="alnk" id="aBack">← Boshqa pochta</button>
     </div>
     <p class="amsg" id="aMsg"></p>
@@ -802,21 +834,58 @@ $("aSend").onclick = async () => {
   const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + "/app/" } });
   $("aSend").disabled = false;
   if (error) { $("aMsg").textContent = /rate|limit|seconds/i.test(error.message) ? "Hozir juda ko'p so'rov bo'ldi, birozdan keyin urinib ko'ring." : "Kod yuborib bo'lmadi: " + error.message; return; }
-  $("aSent").textContent = `${email} manziliga xat yubordik. Xatdagi kodni yozing yoki xatdagi tugmani bosing.`;
-  $("aStep1").style.display = "none"; $("aStep2").style.display = "block"; $("aCode").focus();
+  const [nm, dm] = email.split("@");
+  $("aSent").textContent = `${nm.slice(0, 2)}•••${nm.length > 3 ? nm.slice(-1) : ""}@${dm} manziliga 6 xonali kod yubordik.`;
+  $("aStep1").style.display = "none"; $("aStep2").style.display = "block";
+  $("aCode").value = ""; drawOtp(); startResend(); $("aCode").focus();
 };
 $("aBack").onclick = () => { $("aStep1").style.display = "block"; $("aStep2").style.display = "none"; };
-$("aVerify").onclick = async () => {
+// 6 glass cells over one real input (so the phone can offer the code from the mail with one tap).
+function drawOtp() {
+  const v = $("aCode").value.replace(/\D/g, "").slice(0, 6);
+  if ($("aCode").value !== v) $("aCode").value = v;
+  const otp = $("otp"); otp.classList.remove("bad");
+  [...otp.querySelectorAll(".ocells b")].forEach((b, i) => {
+    b.textContent = v[i] ?? ""; b.classList.toggle("f", i < v.length);
+    b.classList.toggle("cur", document.activeElement === $("aCode") && i === Math.min(v.length, 5) && v.length < 6);
+  });
+  $("aVerify").disabled = v.length < 6;
+  if (v.length === 6 && !otp.classList.contains("busy") && !otp.classList.contains("ok")) verifyCode();
+}
+$("aCode").addEventListener("input", drawOtp);
+$("aCode").addEventListener("focus", drawOtp);
+$("aCode").addEventListener("blur", drawOtp);
+let resendT = 0;
+function startResend() {
+  let left = 30; clearInterval(resendT); $("aResend").disabled = true;
+  const tick = () => { $("aTimer").textContent = `0:${String(left).padStart(2, "0")}`; if (left-- <= 0) { clearInterval(resendT); $("aResend").disabled = false; $("aTimer").textContent = "hozir"; } };
+  tick(); resendT = setInterval(tick, 1000);
+}
+$("aResend").onclick = () => $("aSend").click();
+async function verifyCode() {
   const email = $("aEmail").value.trim(), token = $("aCode").value.replace(/\D/g, "");
-  if (token.length < 6) { $("aMsg").textContent = "Koddagi raqamlarni to'liq yozing."; return; }
+  if (token.length < 6) { $("aMsg").textContent = "Koddagi 6 ta raqamni to'liq yozing."; return; }
+  const otp = $("otp"), btn = $("aVerify");
+  otp.classList.add("busy"); btn.disabled = true; btn.textContent = "Tekshirilmoqda…"; $("aMsg").textContent = "";
   const { error } = await db.auth.verifyOtp({ email, token, type: "email" });
-  if (error) $("aMsg").textContent = "Kod noto'g'ri yoki eskirgan. Qaytadan urinib ko'ring.";
-};
+  otp.classList.remove("busy");
+  if (error) {
+    otp.classList.add("bad"); btn.textContent = "Tasdiqlash"; btn.disabled = false;
+    $("aMsg").textContent = "Kod noto'g'ri yoki eskirgan. Qaytadan urinib ko'ring.";
+    if (navigator.vibrate) navigator.vibrate(120);
+    setTimeout(() => { $("aCode").value = ""; drawOtp(); $("aCode").focus(); }, 700);
+    return;
+  }
+  otp.classList.add("ok"); btn.classList.add("okb"); btn.textContent = "✓ Tasdiqlandi";
+}
+$("aVerify").onclick = verifyCode;
 db.auth.onAuthStateChange(async (ev, session) => {
   const u = session?.user;
   if (u && !u.is_anonymous && (ev === "SIGNED_IN" || ev === "USER_UPDATED")) {
     await db.from("profiles").upsert({ id: u.id, lang: LANG, updated_at: new Date().toISOString() });
+    if ($("otp").classList.contains("ok")) await new Promise((r) => setTimeout(r, 1200));
     closeAuth(); ls.set("zayra-asked", "0"); loadUsage();
+    $("otp").classList.remove("ok"); $("aVerify").classList.remove("okb"); $("aVerify").textContent = "Tasdiqlash";
     if (ev === "SIGNED_IN") add("sys", "✅ Xush kelibsiz! Endi bemalol gaplashamiz.");
   }
 });
